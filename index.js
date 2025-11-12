@@ -24,7 +24,7 @@ async function getConexao() {
 function verifyJWT(req, res, next) {
     const token = req.headers['x-access-token'];
     jwt.verify(token, process.env.SECRET, (err, decoded) => {
-        if(err) return res.status(401).end();
+        if(err) return res.status(401).json({message: 'Token invalido!'}).end();
         req.userId = decoded.id;
         req.role = decoded.autorizacao;
         next();
@@ -43,7 +43,7 @@ app.post("/usuarios", verifyJWT, async (req, res, next) => {
     const senha = req.body.senha.substring(0, 255).replaceAll("'", "");
     const autorizacao = req.body.user_type.substring(0, 10).replaceAll("'", "");
     await execSQLQuery(`INSERT INTO sys_user(id, name, login_email, password, user_type) VALUES('${id}','${nome}','${email}','${senha}','${autorizacao}')`);
-    res.sendStatus(201);
+    res.status(201).json({message: 'Usuário atualizado com sucesso!'});
 })
 
 app.patch("/usuarios/:id", verifyJWT, async (req, res, next) => {
@@ -56,7 +56,7 @@ app.patch("/usuarios/:id", verifyJWT, async (req, res, next) => {
     const senha = req.body.senha.substring(0, 255).replaceAll("'", "");
     const autorizacao = req.body.user_type.substring(0, 10).replaceAll("'", "");
     await execSQLQuery(`UPDATE sys_user WHERE id = '${id}' SET name = '${nome}', login_email = '${email}', password = '${senha}', user_type = '${autorizacao}'`);
-    res.sendStatus(200);
+    res.status(200).json({message: 'Usuário atualizado com sucesso!'});
 })
 
 app.delete("/usuarios/:id", verifyJWT, async (req, res, next) => {
@@ -64,7 +64,7 @@ app.delete("/usuarios/:id", verifyJWT, async (req, res, next) => {
         return res.status(403).json({ error: 'Permissão negada!' });
     }
     await execSQLQuery('DELETE FROM sys_user WHERE id = '+ id);
-    res.sendStatus(204);
+    res.status(204).json({message: 'Usuário deletado com sucesso!'});
 })
 
 app.get("/usuarios", verifyJWT, async (req, res, next) => {
